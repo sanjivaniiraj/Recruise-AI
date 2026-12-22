@@ -1,57 +1,76 @@
-# Recruise AI
+# Recruise
 
-An explainable resume-to-role matching workbench for job seekers. Paste a resume and a job description to get a transparent fit score, matched skills, missing requirements, and concrete improvement suggestions.
+**Resume evidence, not guesswork.**
 
-## Why this project
+Recruise compares a resume with a target job description and creates an evidence-linked review. It identifies what the document demonstrates, what is only partially supported, and what is not shown.
 
-Recruise AI demonstrates practical product engineering: a responsive Next.js interface, deterministic text analysis, explainable scoring, input validation, and a deployable Vercel setup. It is designed as a decision-support tool, not an automated hiring decision system.
+It deliberately does **not** generate a candidate score, hiring probability, ranking, or pass/fail recommendation. "Not shown" means only that the submitted resume does not demonstrate a requirement.
 
-## Features
+## Architecture
 
-- Resume and job-description analysis in the browser
-- Explainable match score with category breakdown
-- Matched and missing skills with evidence snippets
-- Actionable resume improvement suggestions
-- Sample inputs and privacy-first local processing
+```text
+Next.js App Router (React + TypeScript)
+       -> POST /api/analyze
+       -> Zod request validation and input limits
+       -> Vercel AI SDK 7 / AI Gateway
+       -> structured model output validated by Zod
+       -> evidence verification (quotes must exist in source text)
+       -> typed report rendered in the browser
+```
+
+## Stack
+
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4
+- Vercel AI SDK 7 + AI Gateway
+- Google Gemini 3.8 Flash through AI Gateway
+- Zod for request and model-output validation
+- Vitest for evidence-verification tests
+- GitHub Actions for quality checks
+- Vercel for deployment
 
 ## Run locally
 
+Requires Node.js 22+.
+
 ```bash
 npm install
-npm run dev
+cp .env.example .env.local
 ```
 
-Open http://localhost:3000.
+Create an AI Gateway key in Vercel and add it to `.env.local`:
 
-## Build
+```env
+AI_GATEWAY_API_KEY=your_key_here
+```
+
+Then run `npm run dev` and open http://localhost:3000.
+
+## Checks
 
 ```bash
+npm run typecheck
 npm run lint
+npm test
 npm run build
 ```
 
-## Scoring approach
+## Privacy and limitations
 
-The current engine combines weighted skill coverage, phrase overlap, and evidence checks. It is intentionally transparent and reproducible; it does not claim to understand candidate quality or predict hiring outcomes. The score is a writing aid only.
-
-## Privacy
-
-Analysis runs in the browser. Text is not sent to a server or stored by this application.
-
-## Tech stack
-
-- Next.js App Router
-- React + TypeScript
-- CSS with responsive design
-- Vercel deployment
+- No account, database, or resume storage is implemented.
+- Text is sent to the configured AI provider only when the user clicks Review.
+- Do not submit information you are not comfortable sharing with that provider.
+- The server verifies quoted evidence against the source text, but AI explanations can still be incomplete or wrong. Review every finding.
+- This is a writing and preparation aid, not an applicant-tracking system or hiring decision tool.
+- PDF/DOCX parsing and saved workspaces are not yet implemented; use paste or import a plain-text/Markdown file.
 
 ## Roadmap
 
-- Add optional embedding-based semantic matching
-- Add exportable analysis reports
-- Add unit tests for the scoring engine
-- Add saved job comparisons with explicit user consent
+1. PDF/DOCX extraction with local parsing and preview before submission.
+2. Semantic retrieval and a measured evaluation set.
+3. Exportable source-linked report.
+4. Opt-in encrypted workspaces with explicit retention and deletion controls.
 
-## Disclaimer
+## License
 
-This tool supports resume editing and job-description review. It must not be used as the sole basis for hiring or employment decisions.
+MIT.
